@@ -42,7 +42,8 @@
     "capsys",
     "excinfo",
     "rstripped",
-    "XPASS"
+    "XPASS",
+    "xfailed"
   ],
   "ignorePaths": [
     ".git",
