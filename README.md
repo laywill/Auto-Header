@@ -2,9 +2,8 @@
 
 Maintaining up-to-date headers (e.g. Copyright headers) is really boring. This automates it.
 
-[![Tests](https://github.com/laywill/auto-header/actions/workflows/test.yml/badge.svg)](https://github.com/laywill/auto-header/actions/workflows/test.yml)
 [![MegaLinter](https://github.com/laywill/auto-header/actions/workflows/mega-linter.yml/badge.svg)](https://github.com/laywill/auto-header/actions/workflows/mega-linter.yml)
-[![Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/laywill/15b3c888d007ceb1043c9a608b9927bb/raw/coverage-badge.json)](https://github.com/laywill/auto-header/actions/workflows/test.yml)
+[![CodeQL](https://github.com/laywill/auto-header/actions/workflows/codeql.yml/badge.svg)](https://github.com/laywill/auto-header/actions/workflows/codeql.yml)
 
 ## Project Structure
 
@@ -42,7 +41,7 @@ auto-header/
 
 1. Clone the repository:
 ```bash
-git clone git@github.com:yourusername/auto-header.git
+git clone git@github.com:laywill/Auto-Header.git
 cd auto-header
 ```
 
@@ -140,7 +139,7 @@ auto-header --directory /path/to/your/files --header "Copyright YourCompany Ltd 
 auto-header --directory /path/to/your/files --ignore "*.txt" "temp/*" ".git/*"
 ```
 
-### Process all supported files in a directory, adding a custom header, ignoring specific files and patterns.
+### Process all supported files in a directory, adding a custom header, ignoring specific files and patterns
 
 ```bash
 auto-header
