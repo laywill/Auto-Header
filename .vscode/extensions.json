@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "editorconfig.editorconfig",
+    "streetsidesoftware.code-spell-checker",
+    "ms-python.python",
+    "charliermarsh.ruff"
+  ]
+}

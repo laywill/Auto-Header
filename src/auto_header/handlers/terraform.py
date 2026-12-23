@@ -1,22 +1,21 @@
 from ..core import FileHandler, FileSection
-from typing import Dict, List, Set
 
 
 class TerraformHandler(FileHandler):
     """Handler for Terraform files."""
 
     @property
-    def file_extensions(self) -> List[str]:
+    def file_extensions(self) -> list[str]:
         return [".tf", ".tfvars"]
 
     @property
-    def comment_syntax(self) -> Dict[str, str]:
+    def comment_syntax(self) -> dict[str, str]:
         return {"start": "/*", "end": "*/"}
 
-    def parse_file_content(self, content: str) -> List[FileSection]:
+    def parse_file_content(self, content: str) -> list[FileSection]:
         lines = content.splitlines()
-        sections: List[FileSection] = []
-        current_section: List[str] = []
+        sections: list[FileSection] = []
+        current_section: list[str] = []
 
         i = 0
         while i < len(lines):
@@ -54,7 +53,7 @@ class TerraformHandler(FileHandler):
 
         return sections
 
-    def create_output(self, sections: List[FileSection], new_header: str) -> str:
+    def create_output(self, sections: list[FileSection], new_header: str) -> str:
         new_sections = [new_header.rstrip()]
 
         # Add remaining content

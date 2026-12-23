@@ -1,20 +1,19 @@
 from ..core import FileHandler, FileSection
-from typing import Dict, List, Set, Tuple
 
 
 class PowerShellHandler(FileHandler):
     """Handler for PowerShell files."""
 
     @property
-    def file_extensions(self) -> List[str]:
+    def file_extensions(self) -> list[str]:
         return [".ps1"]
 
     @property
-    def comment_syntax(self) -> Dict[str, str]:
+    def comment_syntax(self) -> dict[str, str]:
         return {"start": "<#", "end": "#>"}
 
     @property
-    def special_patterns(self) -> List[str]:
+    def special_patterns(self) -> list[str]:
         return [
             r"^#requires.*",
             r"^param\s*\(.*?\)(\s*{)?$",
@@ -60,7 +59,7 @@ class PowerShellHandler(FileHandler):
 
         return "\n".join(new_lines)
 
-    def parse_file_content(self, content: str) -> List[FileSection]:
+    def parse_file_content(self, content: str) -> list[FileSection]:
         """Parse PowerShell file content into logical sections."""
         # Preserve exact line endings, including trailing newlines
         lines = content.splitlines(keepends=True)
@@ -69,10 +68,10 @@ class PowerShellHandler(FileHandler):
         if content and not content.endswith("\n"):
             lines[-1] = lines[-1] + "\n"
 
-        sections: List[FileSection] = []
-        processed_indices: Set[int] = set()
+        sections: list[FileSection] = []
+        processed_indices: set[int] = set()
 
-        def extract_help_block(start_idx: int) -> Tuple[List[str], int]:
+        def extract_help_block(start_idx: int) -> tuple[list[str], int]:
             """Extract a help comment block."""
             block_lines = [lines[start_idx]]
             end_idx = start_idx
@@ -86,7 +85,7 @@ class PowerShellHandler(FileHandler):
 
             return block_lines, end_idx
 
-        def extract_param_block(start_idx: int) -> Tuple[List[str], int]:
+        def extract_param_block(start_idx: int) -> tuple[list[str], int]:
             """Extract a param block, handling nested braces and parentheses."""
             block_lines = [lines[start_idx]]
             end_idx = start_idx
@@ -136,12 +135,7 @@ class PowerShellHandler(FileHandler):
                 continue
 
             # Handle requires statements
-            if stripped.startswith("#requires"):
-                sections.append(FileSection(line, is_special=True))
-                processed_indices.add(i)
-
-            # Handle using statements
-            elif stripped.startswith("using"):
+            if stripped.startswith("#requires") or stripped.startswith("using"):
                 sections.append(FileSection(line, is_special=True))
                 processed_indices.add(i)
 
@@ -151,10 +145,7 @@ class PowerShellHandler(FileHandler):
                 block_text = "".join(block_lines)
 
                 # Check if it's a help block
-                if any(
-                    tag in block_text
-                    for tag in [".SYNOPSIS", ".DESCRIPTION", ".COPYRIGHT"]
-                ):
+                if any(tag in block_text for tag in [".SYNOPSIS", ".DESCRIPTION", ".COPYRIGHT"]):
                     sections.append(FileSection(block_text, is_special=True))
                 else:
                     sections.append(
@@ -178,10 +169,7 @@ class PowerShellHandler(FileHandler):
             ) and not any(
                 # Check previous non-empty lines for function or other block starters
                 lines[j].strip()
-                and (
-                    lines[j].strip().startswith("function")
-                    or lines[j].strip().startswith("{")
-                )
+                and (lines[j].strip().startswith("function") or lines[j].strip().startswith("{"))
                 for j in range(max(0, i - 5), i)  # Look at previous 5 non-empty lines
             ):
                 block_lines, end_idx = extract_param_block(i)
@@ -190,7 +178,7 @@ class PowerShellHandler(FileHandler):
                 i = end_idx
 
             # Handle remaining content
-            elif not i in processed_indices:
+            elif i not in processed_indices:
                 sections.append(FileSection(line))
                 processed_indices.add(i)
 
@@ -198,7 +186,7 @@ class PowerShellHandler(FileHandler):
 
         return sections
 
-    def create_output(self, sections: List[FileSection], new_header: str) -> str:
+    def create_output(self, sections: list[FileSection], new_header: str) -> str:
         """Create final output with correct PowerShell section ordering."""
         # Find the split point between header sections and main content
         special_sections = []

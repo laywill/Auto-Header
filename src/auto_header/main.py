@@ -1,17 +1,14 @@
 """Auto Header tool for maintaining copyright and license headers in repository files."""
 
-import os
-import re
-import fnmatch
 import argparse
-
-from typing import Dict, List, Optional, Type
-from .core import FileHandler
-from .handlers import HANDLERS
-
+import fnmatch
 import logging
-from typing import Dict, List, Optional, Type
-from .errors import AutoHeaderError, FileOperationError, ConfigurationError, ErrorLevel
+import os
+from typing import Any, Optional
+
+from .core import FileHandler
+from .errors import AutoHeaderError, ConfigurationError, ErrorLevel, FileOperationError
+from .handlers import HANDLERS
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -23,7 +20,7 @@ class AutoHeader:
     def __init__(
         self,
         header_text: str,
-        ignore_patterns: Optional[List[str]] = None,
+        ignore_patterns: Optional[list[str]] = None,
         backup_files: bool = True,
     ):
         if not header_text.strip():
@@ -32,8 +29,8 @@ class AutoHeader:
         self.header_text = header_text
         self.ignore_patterns = ignore_patterns or []
         self.backup_files = backup_files
-        self.handlers: Dict[str, FileHandler] = {}
-        self.errors: List[Dict] = []
+        self.handlers: dict[str, FileHandler] = {}
+        self.errors: list[dict] = []
 
         # Register all handlers
         for handler_class in HANDLERS:
@@ -48,12 +45,12 @@ class AutoHeader:
             shutil.copy2(filepath, backup_path)
         except Exception as e:
             raise FileOperationError(
-                f"Failed to create backup: {str(e)}",
+                f"Failed to create backup: {e!s}",
                 file=filepath,
                 context={"backup_path": backup_path},
-            )
+            ) from e
 
-    def _register_handler(self, handler_class: Type[FileHandler]) -> None:
+    def _register_handler(self, handler_class: type[FileHandler]) -> None:
         """Register a file handler for its supported extensions."""
         handler = handler_class(self.header_text)
         for ext in handler.file_extensions:
@@ -61,11 +58,9 @@ class AutoHeader:
 
     def should_ignore(self, filepath: str) -> bool:
         """Check if a file should be ignored."""
-        return any(
-            fnmatch.fnmatch(filepath, pattern) for pattern in self.ignore_patterns
-        )
+        return any(fnmatch.fnmatch(filepath, pattern) for pattern in self.ignore_patterns)
 
-    def get_error_report(self) -> Dict[str, Any]:
+    def get_error_report(self) -> dict[str, Any]:
         """Generate error report for CI integration."""
         return {
             "total_errors": len(self.errors),
@@ -92,7 +87,7 @@ class AutoHeader:
             if self.backup_files:
                 self._backup_file(filepath)
 
-            with open(filepath, "r", encoding="utf-8") as f:
+            with open(filepath, encoding="utf-8") as f:
                 content = f.read()
 
             handler.current_file = filepath  # Set context for error handling
@@ -101,10 +96,7 @@ class AutoHeader:
 
             # Check if copyright header already exists and matches
             existing_copyright = next((s for s in sections if s.is_copyright), None)
-            if (
-                existing_copyright
-                and existing_copyright.content.strip() == new_header.strip()
-            ):
+            if existing_copyright and existing_copyright.content.strip() == new_header.strip():
                 return False
 
             # Create output with correct ordering
@@ -127,13 +119,12 @@ class AutoHeader:
                 str(e), file=filepath, context={"error_type": type(e).__name__}
             )
             self.errors.append(error.to_dict())
-            logger.error(f"Unexpected error in {filepath}: {str(e)}")
+            logger.error(f"Unexpected error in {filepath}: {e!s}")
             return False
         finally:
-            if hasattr(handler, "current_file"):
-                delattr(handler, "current_file")
+            handler.current_file = None
 
-    def process_directory(self, directory: str) -> Dict[str, int]:
+    def process_directory(self, directory: str) -> dict[str, int]:
         """Process all files in a directory."""
         stats = {"processed": 0, "modified": 0, "skipped": 0}
 
@@ -158,16 +149,14 @@ def main():
         default="Copyright Example Ltd, UK 2025",
         help="Header text to insert",
     )
-    parser.add_argument(
-        "--ignore", nargs="*", default=[], help="Glob patterns for files to ignore"
-    )
+    parser.add_argument("--ignore", nargs="*", default=[], help="Glob patterns for files to ignore")
 
     args = parser.parse_args()
 
     manager = AutoHeader(args.header, args.ignore)
     stats = manager.process_directory(args.directory)
 
-    print(f"\nProcessing complete:")
+    print("\nProcessing complete:")
     print(f"Files processed: {stats['processed']}")
     print(f"Files modified: {stats['modified']}")
     print(f"Files skipped: {stats['skipped']}")

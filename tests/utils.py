@@ -1,6 +1,4 @@
 import os
-import shutil
-from typing import List, Optional
 from pathlib import Path
 
 
@@ -29,7 +27,7 @@ def create_temp_file(content: str, suffix: str) -> str:
 
 def read_file_content(path: str) -> str:
     """Read file content, normalizing line endings."""
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         return f.read()
 
 
