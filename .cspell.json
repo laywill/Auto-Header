@@ -35,7 +35,9 @@
     "pyupgrade",
     "testpaths",
     "tfvars",
-    "vendored"
+    "vendored",
+    "zizmor",
+    "ZIZMOR"
   ],
   "ignorePaths": [
     ".git",

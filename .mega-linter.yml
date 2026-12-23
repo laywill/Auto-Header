@@ -57,5 +57,11 @@ FILTER_REGEX_EXCLUDE: (\.git/|\.venv|\.pytest_cache|\.vscode|__pycache__|tests/f
 PYTHON_BANDIT_FILTER_REGEX_EXCLUDE: (tests/)
 PYTHON_MYPY_ARGUMENTS: "--config-file pyproject.toml"
 
+# zizmor Configuration
+# Run offline: zizmor's online audits fail inside MegaLinter with a 401 from
+# GitHub's git endpoint whatever token is supplied. The offline audits still
+# cover template injection, permissions, credential persistence, etc.
+ACTION_ZIZMOR_ARGUMENTS: "--offline"
+
 # Checkov Configuration
 REPOSITORY_CHECKOV_ARGUMENTS: "--skip-check CKV2_GHA_1"
