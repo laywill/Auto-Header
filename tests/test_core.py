@@ -112,13 +112,14 @@ class TestValidateHeaderContent:
 
 
 class TestIsCopyrightText:
+    # Only the cases the placement contract agrees with are pinned here. Today the
+    # function also matches any text mentioning licence/license, which the contract
+    # does not want; header detection rules are being reworked in #16.
     @pytest.mark.parametrize(
         "text",
         [
             "# Copyright Example Ltd, UK 2025",
             "# copyright example ltd, uk 1999",  # same text, different year and case
-            "# Licensed under Apache 2.0",
-            "# Some licence text",
         ],
     )
     def test_true(self, text: str) -> None:

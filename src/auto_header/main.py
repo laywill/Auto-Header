@@ -87,8 +87,9 @@ class AutoHeader:
             if self.backup_files:
                 self._backup_file(filepath)
 
-            # Read and write with newline="" so line endings are never translated:
-            # handlers work on LF text and the file's own style is restored on write.
+            # Read and write with newline="" so Python does no newline translation.
+            # Handlers work on LF text; a file containing any CRLF is written back as
+            # CRLF throughout, anything else as LF (#25).
             with open(filepath, encoding="utf-8", newline="") as f:
                 raw = f.read()
             newline = "\r\n" if "\r\n" in raw else "\n"

@@ -59,10 +59,11 @@ jobs:
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
         shell: bash
         run: |
-          pct=$(python -c "import xml.etree.ElementTree as ET; r = ET.parse('coverage.xml').getroot(); print(round(float(r.get('line-rate')) * 100, 1))")
+          # Same metric as fail_under: combined line + branch coverage.
+          pct=$(python -m coverage report --format=total --precision=1)
           echo "COVERAGE_PCT=${pct}" >> "${GITHUB_ENV}"
           {
-            echo "### Coverage: ${pct}% (lines)"
+            echo "### Coverage: ${pct}% (lines + branches)"
             echo
             echo '```'
             python -m coverage report

@@ -71,6 +71,19 @@ def test_line_endings_are_preserved(tool: AutoHeader, tmp_path: Path, newline: s
     assert read(path) == expected
 
 
+def test_crlf_file_with_matching_header_is_untouched(tool: AutoHeader, tmp_path: Path) -> None:
+    content = f"# {HEADER}\r\n\r\necho hi\r\n"
+    path = write(tmp_path / "a.sh", content)
+    assert tool.process_file(str(path)) is False
+    assert read(path) == content
+
+
+def test_mixed_line_endings_become_crlf(tool: AutoHeader, tmp_path: Path) -> None:
+    path = write(tmp_path / "a.sh", "echo a\r\necho b\n")
+    tool.process_file(str(path))
+    assert read(path) == f"# {HEADER}\r\n\r\necho a\r\necho b\r\n"
+
+
 def test_backup_is_written_when_enabled(tmp_path: Path) -> None:
     path = write(tmp_path / "a.sh", "echo hi\n")
     AutoHeader(HEADER).process_file(str(path))
