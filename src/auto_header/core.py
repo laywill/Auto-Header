@@ -161,7 +161,7 @@ class FileHandler(ABC):
         ]
 
         for pattern in code_patterns:
-            if re.search(pattern, header):
+            if re.search(pattern, header, re.MULTILINE):
                 raise ValidationError(
                     "Header contains code-like syntax", context={"pattern": pattern}
                 )

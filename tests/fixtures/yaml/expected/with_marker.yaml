@@ -1,0 +1,11 @@
+---
+# Copyright Example Ltd, UK 2025
+
+# Configuration file
+apiVersion: v1
+kind: Service
+metadata:
+  name: example-service
+spec:
+  ports:
+    - port: 80

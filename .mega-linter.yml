@@ -56,6 +56,9 @@ FILTER_REGEX_EXCLUDE: (\.git/|\.venv|\.pytest_cache|\.vscode|__pycache__|tests/f
 # Bandit: asserts are how pytest works, so do not scan the tests.
 PYTHON_BANDIT_FILTER_REGEX_EXCLUDE: (tests/)
 PYTHON_MYPY_ARGUMENTS: "--config-file pyproject.toml"
+# Type-check the package only, as `mypy` does locally (pyproject `files`);
+# MegaLinter's mypy environment has no pytest to resolve test imports.
+PYTHON_MYPY_FILTER_REGEX_INCLUDE: (src/)
 
 # zizmor Configuration
 # Run offline: zizmor's online audits fail inside MegaLinter with a 401 from

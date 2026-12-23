@@ -1,0 +1,11 @@
+# Copyright Example Ltd, UK 2025
+
+key1: value1
+key2: value2
+
+# Some comment about the following
+nested:
+  inner_key: inner_value
+  list:
+    - item1
+    - item2
