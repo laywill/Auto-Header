@@ -68,6 +68,21 @@ class FileHandler(ABC):
         else:  # Single-line comment style
             return "\n".join(f"{start} {line}" for line in header_lines) + "\n"
 
+    def _parse_comment_block(
+        self, lines: list[str], start: int, prefix: str = "#"
+    ) -> tuple[FileSection, int]:
+        """Collect the run of consecutive comment lines beginning at ``start``.
+
+        Returns the comment section and the index of the last line consumed.
+        """
+        end = start
+        while end + 1 < len(lines) and lines[end + 1].strip().startswith(prefix):
+            end += 1
+        text = "\n".join([lines[start].rstrip(), *lines[start + 1 : end + 1]])
+        is_copyright = self.is_copyright_text(text)
+        section = FileSection(text, is_comment_block=True, is_copyright=is_copyright)
+        return section, end
+
     def is_special_line(self, line: str) -> bool:
         """Check if a line matches any special patterns."""
         return any(pattern.match(line.strip()) for pattern in self.compiled_patterns)

@@ -42,26 +42,13 @@ class YAMLHandler(FileHandler):
 
             # Handle copyright comments
             elif stripped.startswith("#"):
-                comment_lines = [line]
-                while i + 1 < len(lines) and lines[i + 1].strip().startswith("#"):
-                    i += 1
-                    comment_lines.append(lines[i])
-                comment_text = "\n".join(comment_lines)
-                sections.append(
-                    FileSection(
-                        comment_text,
-                        is_comment_block=True,
-                        is_copyright=self.is_copyright_text(comment_text),
-                    )
-                )
+                section, i = self._parse_comment_block(lines, i)
+                sections.append(section)
                 processed_indices.add(i)
 
             # Handle remaining content
-            elif stripped and i not in processed_indices:
-                sections.append(FileSection(line))
-                processed_indices.add(i)
-            elif not stripped and i not in processed_indices:
-                # Preserve empty lines
+            else:
+                # Content and empty lines are preserved line by line
                 sections.append(FileSection(line))
                 processed_indices.add(i)
 
