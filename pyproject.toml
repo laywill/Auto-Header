@@ -41,7 +41,9 @@ dependencies = [
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.1.0",
-    "pre-commit>=3.0"
+    "pre-commit>=3.0",
+    "ruff>=0.17",
+    "mypy>=1.10",
 ]
 
 [project.scripts]
@@ -50,3 +52,29 @@ auto-header = "auto_header.main:main"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+src = ["src", "tests"]
+extend-exclude = ["tests/fixtures", "examples"]
+
+[tool.ruff.lint]
+select = [
+  "E",    # pycodestyle errors
+  "W",    # pycodestyle warnings
+  "F",    # pyflakes
+  "I",    # isort
+  "B",    # flake8-bugbear
+  "UP",   # pyupgrade
+  "SIM",  # flake8-simplify
+  "RUF",  # ruff-specific
+]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src"]
+mypy_path = "src"
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
