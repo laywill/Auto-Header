@@ -1,32 +1,30 @@
 from ..core import FileHandler, FileSection
-from typing import Dict, List, Set
 
 
 class YAMLHandler(FileHandler):
     """Handler for YAML files with support for document markers and comments."""
 
     @property
-    def file_extensions(self) -> List[str]:
+    def file_extensions(self) -> list[str]:
         return [".yml", ".yaml"]
 
     @property
-    def comment_syntax(self) -> Dict[str, str]:
+    def comment_syntax(self) -> dict[str, str]:
         return {"start": "#", "end": ""}
 
     @property
-    def special_patterns(self) -> List[str]:
+    def special_patterns(self) -> list[str]:
         return [
             r"^---\s*$",  # YAML document marker
             r"^%YAML.*$",  # YAML version
             r"^%TAG.*$",  # YAML tag directives
         ]
 
-    def parse_file_content(self, content: str) -> List[FileSection]:
+    def parse_file_content(self, content: str) -> list[FileSection]:
         """Parse YAML file content preserving document markers and special sections."""
         lines = content.splitlines()
-        sections: List[FileSection] = []
-        current_lines: List[str] = []
-        processed_indices: Set[int] = set()
+        sections: list[FileSection] = []
+        processed_indices: set[int] = set()
 
         i = 0
         while i < len(lines):
@@ -71,17 +69,13 @@ class YAMLHandler(FileHandler):
 
         return sections
 
-    def create_output(self, sections: List[FileSection], new_header: str) -> str:
+    def create_output(self, sections: list[FileSection], new_header: str) -> str:
         """Create final output with correct YAML file structure."""
-        output_parts: List[str] = []
+        output_parts: list[str] = []
 
         # Handle document start marker separately
         doc_start = next(
-            (
-                s.content
-                for s in sections
-                if s.is_special and s.content.strip() == "---"
-            ),
+            (s.content for s in sections if s.is_special and s.content.strip() == "---"),
             None,
         )
 

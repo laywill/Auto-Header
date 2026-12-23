@@ -1,32 +1,30 @@
 from ..core import FileHandler, FileSection
-from typing import Dict, List, Set
 
 
 class BashHandler(FileHandler):
     """Handler for Bash/Shell script files with support for shebangs and script settings."""
 
     @property
-    def file_extensions(self) -> List[str]:
+    def file_extensions(self) -> list[str]:
         return [".sh", ".bash"]
 
     @property
-    def comment_syntax(self) -> Dict[str, str]:
+    def comment_syntax(self) -> dict[str, str]:
         return {"start": "#", "end": ""}
 
     @property
-    def special_patterns(self) -> List[str]:
+    def special_patterns(self) -> list[str]:
         return [
             r"^#!.*$",  # shebang
             r"^#\s*-\*-.*-\*-$",  # editor settings
             r"^set\s+[-+][\w\s]+$",  # shell options (set -e, set -x, etc.)
         ]
 
-    def parse_file_content(self, content: str) -> List[FileSection]:
+    def parse_file_content(self, content: str) -> list[FileSection]:
         """Parse Bash file content preserving special sections."""
         lines = content.splitlines()
-        sections: List[FileSection] = []
-        current_lines: List[str] = []
-        processed_indices: Set[int] = set()
+        sections: list[FileSection] = []
+        processed_indices: set[int] = set()
 
         i = 0
         while i < len(lines):
@@ -77,22 +75,17 @@ class BashHandler(FileHandler):
 
         return sections
 
-    def create_output(self, sections: List[FileSection], new_header: str) -> str:
+    def create_output(self, sections: list[FileSection], new_header: str) -> str:
         """Create final output with correct Bash script structure."""
-        output_parts: List[str] = []
+        output_parts: list[str] = []
 
         # Group sections by type
-        shebangs = [
-            s.content for s in sections if s.is_special and s.content.startswith("#!")
-        ]
+        shebangs = [s.content for s in sections if s.is_special and s.content.startswith("#!")]
         settings = [
             s.content
             for s in sections
             if s.is_special
-            and (
-                s.content.startswith("set ")
-                or (s.content.startswith("#") and "-*-" in s.content)
-            )
+            and (s.content.startswith("set ") or (s.content.startswith("#") and "-*-" in s.content))
         ]
         content = [
             s.content

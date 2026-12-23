@@ -1,8 +1,8 @@
-from dataclasses import dataclass
-from abc import ABC, abstractmethod
-from typing import Dict, List, Optional
 import re
-from .errors import ValidationError, ParseError
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+
+from .errors import ValidationError
 
 
 @dataclass
@@ -24,26 +24,24 @@ class FileHandler(ABC):
 
     @property
     @abstractmethod
-    def file_extensions(self) -> List[str]:
+    def file_extensions(self) -> list[str]:
         """List of file extensions this handler supports."""
         pass
 
     @property
     @abstractmethod
-    def comment_syntax(self) -> Dict[str, str]:
+    def comment_syntax(self) -> dict[str, str]:
         """Comment syntax for this language."""
         pass
 
     @property
-    def special_patterns(self) -> List[str]:
+    def special_patterns(self) -> list[str]:
         """Regex patterns for special lines (e.g., shebangs)."""
         return []
 
     def _compile_patterns(self) -> None:
         """Compile regex patterns for performance."""
-        self.compiled_patterns = [
-            re.compile(pattern) for pattern in self.special_patterns
-        ]
+        self.compiled_patterns = [re.compile(pattern) for pattern in self.special_patterns]
 
     def format_header(self) -> str:
         """Format the header text with appropriate comment markers."""
@@ -74,12 +72,12 @@ class FileHandler(ABC):
         return any(word in normalized for word in ["copyright", "license", "licence"])
 
     @abstractmethod
-    def parse_file_content(self, content: str) -> List[FileSection]:
+    def parse_file_content(self, content: str) -> list[FileSection]:
         """Parse file content into sections."""
         pass
 
     @abstractmethod
-    def create_output(self, sections: List[FileSection], new_header: str) -> str:
+    def create_output(self, sections: list[FileSection], new_header: str) -> str:
         """Create final output from sections and new header."""
         pass
 
@@ -91,12 +89,8 @@ class FileHandler(ABC):
                 context={"length": len(header)},
             )
 
-        if not any(
-            word in header.lower() for word in ["copyright", "license", "licence"]
-        ):
-            raise ValidationError(
-                "Header must contain copyright or license information"
-            )
+        if not any(word in header.lower() for word in ["copyright", "license", "licence"]):
+            raise ValidationError("Header must contain copyright or license information")
 
         # Check for code-like syntax
         code_patterns = [
@@ -118,7 +112,5 @@ class FileHandler(ABC):
             self.validate_header_content(self.header_text)
             # ... existing formatting code ...
         except ValidationError as e:
-            e.file = getattr(
-                self, "current_file", None
-            )  # Add file context if available
+            e.file = getattr(self, "current_file", None)  # Add file context if available
             raise

@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import Optional, Dict, Any
+from typing import Any, Optional
 
 
 class ErrorLevel(Enum):
@@ -21,7 +21,7 @@ class AutoHeaderError(Exception):
         code: str,
         file: Optional[str] = None,
         line: Optional[int] = None,
-        context: Optional[Dict[str, Any]] = None,
+        context: Optional[dict[str, Any]] = None,
     ):
         self.message = message
         self.level = level
@@ -31,7 +31,7 @@ class AutoHeaderError(Exception):
         self.context = context or {}
         super().__init__(message)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert error to dictionary format."""
         return {
             "level": self.level.value,
