@@ -2,6 +2,8 @@
 
 Maintaining up-to-date headers (e.g. Copyright headers) is really boring. This automates it.
 
+[![Test](https://github.com/laywill/auto-header/actions/workflows/test.yml/badge.svg)](https://github.com/laywill/auto-header/actions/workflows/test.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/laywill/15b3c888d007ceb1043c9a608b9927bb/raw/coverage-badge.json)](https://github.com/laywill/auto-header/actions/workflows/test.yml)
 [![MegaLinter](https://github.com/laywill/auto-header/actions/workflows/mega-linter.yml/badge.svg)](https://github.com/laywill/auto-header/actions/workflows/mega-linter.yml)
 [![CodeQL](https://github.com/laywill/auto-header/actions/workflows/codeql.yml/badge.svg)](https://github.com/laywill/auto-header/actions/workflows/codeql.yml)
 

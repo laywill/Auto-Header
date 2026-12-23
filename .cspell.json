@@ -37,7 +37,12 @@
     "tfvars",
     "vendored",
     "zizmor",
-    "ZIZMOR"
+    "ZIZMOR",
+    "addopts",
+    "capsys",
+    "excinfo",
+    "rstripped",
+    "XPASS"
   ],
   "ignorePaths": [
     ".git",

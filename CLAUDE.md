@@ -28,7 +28,11 @@ check. Progress towards that is tracked in the Epic, issue #22.
 - `src/auto_header/main.py`: `AutoHeader` (file/directory processing) and the current CLI entry point.
 - `examples/input` → `examples/reference_output` and `tests/fixtures/`: golden-file test data.
   These must stay byte-for-byte as written. pre-commit and MegaLinter exclude them on purpose,
-  and `.gitattributes` keeps them LF on every platform.
+  and `.gitattributes` keeps them LF on every platform. The header-placement rules they encode
+  are in [tests/fixtures/README.md](tests/fixtures/README.md).
+- `tests/test_golden.py` runs every golden case for exact output, idempotency and second-run
+  stability. Cases that fail today are listed in `KNOWN_FAILURES`, grouped by the issue that fixes
+  them. They're strict `xfail`, so a fix PR must delete its entries, and the list only shrinks.
 
 The core contract for every handler is **idempotency**: running the tool twice must give the same
 result as running it once. A second run that changes a file is a bug.
