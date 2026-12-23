@@ -52,6 +52,8 @@ auto-header = "auto_header.main:main"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+addopts = "--strict-markers"
+xfail_strict = true
 
 [tool.ruff]
 line-length = 100
@@ -78,6 +80,16 @@ select = [
 python_version = "3.10"
 files = ["src"]
 mypy_path = "src"
+exclude = ["^tests/fixtures/", "^examples/"]
 check_untyped_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true
+
+[tool.coverage.run]
+source = ["auto_header"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+# Baseline when the suite was introduced (#8) was 96%; keep a little headroom.
+fail_under = 90
