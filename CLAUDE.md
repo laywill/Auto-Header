@@ -47,7 +47,7 @@ mypy                           # configured in pyproject.toml
 MegaLinter is the authoritative lint check and runs in CI. To reproduce it locally (needs Docker):
 
 ```sh
-docker run --rm -v "$PWD:/tmp/lint" -e VALIDATE_ALL_CODEBASE=true oxsecurity/megalinter:v10.2.0
+docker run --rm -v "$PWD:/tmp/lint" -e VALIDATE_ALL_CODEBASE=true ghcr.io/oxsecurity/megalinter:v10.2.0
 ```
 
 ## Linting architecture

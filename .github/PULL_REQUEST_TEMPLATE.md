@@ -1,3 +1,5 @@
+<!-- markdownlint-disable-file MD041 -- GitHub PR templates start at section level -->
+
 ## Summary
 
 <!-- What does this PR do and why? -->
