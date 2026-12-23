@@ -68,6 +68,44 @@ class FileHandler(ABC):
         else:  # Single-line comment style
             return "\n".join(f"{start} {line}" for line in header_lines) + "\n"
 
+    # When True, `_parse_hash_comment_lines` keeps everything from the first
+    # body line onwards as one section; otherwise body lines are kept one by one.
+    keep_body_verbatim = False
+
+    def is_extra_special_line(self, stripped: str) -> bool:
+        """Hook for handlers with special lines not expressible as `special_patterns`."""
+        return False
+
+    def _parse_hash_comment_lines(self, content: str) -> list[FileSection]:
+        """Shared parser for languages whose comments start with '#'.
+
+        Splits content into special lines (shebangs, directives), comment blocks
+        (flagged when they look like a copyright header) and body content.
+        """
+        lines = content.splitlines()
+        sections: list[FileSection] = []
+
+        i = 0
+        while i < len(lines):
+            line = lines[i].rstrip()
+            stripped = line.strip()
+
+            if self.is_special_line(line) or self.is_extra_special_line(stripped):
+                sections.append(FileSection(line, is_special=True))
+            elif stripped.startswith("#"):
+                section, i = self._parse_comment_block(lines, i)
+                sections.append(section)
+            elif self.keep_body_verbatim:
+                sections.append(FileSection("\n".join(lines[i:])))
+                break
+            else:
+                # Content and empty lines are preserved line by line
+                sections.append(FileSection(line))
+
+            i += 1
+
+        return sections
+
     def _parse_comment_block(
         self, lines: list[str], start: int, prefix: str = "#"
     ) -> tuple[FileSection, int]:

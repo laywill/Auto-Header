@@ -4,6 +4,9 @@ from ..core import FileHandler, FileSection
 class PythonHandler(FileHandler):
     """Handler for Python files with support for shebangs, encoding, and docstrings."""
 
+    # Keep the code body verbatim as a single section once it starts.
+    keep_body_verbatim = True
+
     @property
     def file_extensions(self) -> list[str]:
         return [".py"]
@@ -22,44 +25,7 @@ class PythonHandler(FileHandler):
 
     def parse_file_content(self, content: str) -> list[FileSection]:
         """Parse Python file content preserving special sections and structure."""
-        lines = content.splitlines()
-        sections: list[FileSection] = []
-        processed_indices: set[int] = set()
-
-        i = 0
-        while i < len(lines):
-            if i in processed_indices:
-                i += 1
-                continue
-
-            line = lines[i].rstrip()
-            stripped = line.strip()
-
-            # Handle shebang and special lines
-            if self.is_special_line(line):
-                sections.append(FileSection(line, is_special=True))
-                processed_indices.add(i)
-
-            # Handle copyright comments
-            elif stripped.startswith("#"):
-                section, i = self._parse_comment_block(lines, i)
-                sections.append(section)
-                processed_indices.add(i)
-
-            # Handle remaining content as a single section to preserve structure
-            elif i not in processed_indices:
-                remaining_lines = []
-                while i < len(lines):
-                    if i not in processed_indices:
-                        remaining_lines.append(lines[i])
-                    i += 1
-                if remaining_lines:
-                    sections.append(FileSection("\n".join(remaining_lines)))
-                break
-
-            i += 1
-
-        return sections
+        return self._parse_hash_comment_lines(content)
 
     def create_output(self, sections: list[FileSection], new_header: str) -> str:
         """Create final output with correct Python file structure."""

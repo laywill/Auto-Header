@@ -22,39 +22,7 @@ class YAMLHandler(FileHandler):
 
     def parse_file_content(self, content: str) -> list[FileSection]:
         """Parse YAML file content preserving document markers and special sections."""
-        lines = content.splitlines()
-        sections: list[FileSection] = []
-        processed_indices: set[int] = set()
-
-        i = 0
-        while i < len(lines):
-            if i in processed_indices:
-                i += 1
-                continue
-
-            line = lines[i].rstrip()
-            stripped = line.strip()
-
-            # Handle document markers and directives
-            if self.is_special_line(line):
-                sections.append(FileSection(line, is_special=True))
-                processed_indices.add(i)
-
-            # Handle copyright comments
-            elif stripped.startswith("#"):
-                section, i = self._parse_comment_block(lines, i)
-                sections.append(section)
-                processed_indices.add(i)
-
-            # Handle remaining content
-            else:
-                # Content and empty lines are preserved line by line
-                sections.append(FileSection(line))
-                processed_indices.add(i)
-
-            i += 1
-
-        return sections
+        return self._parse_hash_comment_lines(content)
 
     def create_output(self, sections: list[FileSection], new_header: str) -> str:
         """Create final output with correct YAML file structure."""
