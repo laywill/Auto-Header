@@ -1,6 +1,7 @@
 import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from typing import Optional
 
 from .errors import ValidationError
 
@@ -20,6 +21,8 @@ class FileHandler(ABC):
 
     def __init__(self, header_text: str):
         self.header_text = header_text
+        # Path of the file being processed, set by the caller for error context.
+        self.current_file: Optional[str] = None
         self._compile_patterns()
 
     @property
@@ -44,7 +47,13 @@ class FileHandler(ABC):
         self.compiled_patterns = [re.compile(pattern) for pattern in self.special_patterns]
 
     def format_header(self) -> str:
-        """Format the header text with appropriate comment markers."""
+        """Validate the header text and format it with appropriate comment markers."""
+        try:
+            self.validate_header_content(self.header_text)
+        except ValidationError as e:
+            e.file = self.current_file  # Add file context if available
+            raise
+
         start, end = self.comment_syntax["start"], self.comment_syntax["end"]
         header_lines = self.header_text.splitlines()
 
@@ -105,12 +114,3 @@ class FileHandler(ABC):
                 raise ValidationError(
                     "Header contains code-like syntax", context={"pattern": pattern}
                 )
-
-    def format_header(self) -> str:
-        """Format the header text with appropriate comment markers."""
-        try:
-            self.validate_header_content(self.header_text)
-            # ... existing formatting code ...
-        except ValidationError as e:
-            e.file = getattr(self, "current_file", None)  # Add file context if available
-            raise

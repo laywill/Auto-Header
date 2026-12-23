@@ -4,7 +4,7 @@ import argparse
 import fnmatch
 import logging
 import os
-from typing import Optional
+from typing import Any, Optional
 
 from .core import FileHandler
 from .errors import AutoHeaderError, ConfigurationError, ErrorLevel, FileOperationError
@@ -48,7 +48,7 @@ class AutoHeader:
                 f"Failed to create backup: {e!s}",
                 file=filepath,
                 context={"backup_path": backup_path},
-            )
+            ) from e
 
     def _register_handler(self, handler_class: type[FileHandler]) -> None:
         """Register a file handler for its supported extensions."""
@@ -122,8 +122,7 @@ class AutoHeader:
             logger.error(f"Unexpected error in {filepath}: {e!s}")
             return False
         finally:
-            if hasattr(handler, "current_file"):
-                delattr(handler, "current_file")
+            handler.current_file = None
 
     def process_directory(self, directory: str) -> dict[str, int]:
         """Process all files in a directory."""
