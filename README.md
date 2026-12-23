@@ -42,7 +42,7 @@ auto-header/
 1. Clone the repository:
 ```bash
 git clone git@github.com:laywill/Auto-Header.git
-cd auto-header
+cd Auto-Header
 ```
 
 2. Create and activate a virtual environment:

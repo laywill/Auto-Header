@@ -14,6 +14,9 @@ on:
     branches:
       - main
       - master
+  # Manual run on any branch, always validating the whole codebase (PRs only
+  # lint the diff, so use this to prove a wide change is green before merge).
+  workflow_dispatch: {}
 
 # Comment env block if you do not want to apply fixes
 env:
@@ -88,8 +91,11 @@ jobs:
           #   }}
           VALIDATE_ALL_CODEBASE: >-
             ${{
-              github.event_name == 'push' &&
-              contains(fromJSON('["refs/heads/main", "refs/heads/master"]'), github.ref)
+              github.event_name == 'workflow_dispatch' ||
+              (
+                github.event_name == 'push' &&
+                contains(fromJSON('["refs/heads/main", "refs/heads/master"]'), github.ref)
+              )
             }}
 
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

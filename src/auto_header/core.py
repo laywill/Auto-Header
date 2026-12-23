@@ -106,15 +106,13 @@ class FileHandler(ABC):
 
         return sections
 
-    def _parse_comment_block(
-        self, lines: list[str], start: int, prefix: str = "#"
-    ) -> tuple[FileSection, int]:
-        """Collect the run of consecutive comment lines beginning at ``start``.
+    def _parse_comment_block(self, lines: list[str], start: int) -> tuple[FileSection, int]:
+        """Collect the run of consecutive '#' comment lines beginning at ``start``.
 
         Returns the comment section and the index of the last line consumed.
         """
         end = start
-        while end + 1 < len(lines) and lines[end + 1].strip().startswith(prefix):
+        while end + 1 < len(lines) and lines[end + 1].strip().startswith("#"):
             end += 1
         text = "\n".join([lines[start].rstrip(), *lines[start + 1 : end + 1]])
         is_copyright = self.is_copyright_text(text)

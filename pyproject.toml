@@ -67,11 +67,14 @@ select = [
   "I",    # isort
   "B",    # flake8-bugbear
   "UP",   # pyupgrade
+  "FA102", # 3.10-only `X | Y` annotations without the future import (3.9 support)
   "SIM",  # flake8-simplify
   "RUF",  # ruff-specific
 ]
 
 [tool.mypy]
+# mypy cannot target 3.9 any more; Ruff (target-version py39, rule FA) guards
+# against 3.10-only syntax until 3.9 support is dropped (#19).
 python_version = "3.10"
 files = ["src"]
 mypy_path = "src"
