@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Copyright YourCompany Ltd 2025
+# Copyright Example Ltd, UK 2025
 
 set -euo pipefail
 
