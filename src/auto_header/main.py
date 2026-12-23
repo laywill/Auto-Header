@@ -87,8 +87,12 @@ class AutoHeader:
             if self.backup_files:
                 self._backup_file(filepath)
 
-            with open(filepath, encoding="utf-8") as f:
-                content = f.read()
+            # Read and write with newline="" so line endings are never translated:
+            # handlers work on LF text and the file's own style is restored on write.
+            with open(filepath, encoding="utf-8", newline="") as f:
+                raw = f.read()
+            newline = "\r\n" if "\r\n" in raw else "\n"
+            content = raw.replace("\r\n", "\n")
 
             handler.current_file = filepath  # Set context for error handling
             sections = handler.parse_file_content(content)
@@ -101,8 +105,10 @@ class AutoHeader:
 
             # Create output with correct ordering
             updated_content = handler.create_output(sections, new_header)
+            if newline != "\n":
+                updated_content = updated_content.replace("\n", newline)
 
-            with open(filepath, "w", encoding="utf-8") as f:
+            with open(filepath, "w", encoding="utf-8", newline="") as f:
                 f.write(updated_content)
 
             logger.info(f"Updated header in {filepath}")
